@@ -1,8 +1,12 @@
-# MVP — Riverwood sawmill hand
+# Riverwood sawmill hand — technical slice and MVP decision
 
 Hod hires the player at the Riverwood mill. The player can work repeat shifts and leave the job through explicit dialogue. Gerdur is the first coworker who can recognize the job in SkyrimNet conversation. Verify both proposed placed references against base records and the qualification load order before committing record IDs.
 
-## Player loop
+## Technical vertical slice
+
+Use this deliberately simple loop to validate authored references, activation, task progress, save/load, idempotent settlement, MO2 packaging and scoped SkyrimNet awareness. SkyrimNet Jobs owns the gameplay and persistent state in its own records and Papyrus. The slice runs independently of AJO, Real Work and Nolvus-specific records.
+
+### Test loop
 
 1. Ask Hod for work and accept employment. Use one journal entry to find the mill work points and to see shift progress.
 2. Ask Hod to start a shift. Move three marked billet loads from a woodpile to the mill rack, one carried load at a time. Activating the project-owned pile assigns a load. Activating the project-owned rack while carrying one credits the delivery. Display progress after each delivery. Loose firewood, other piles and repeated rack activation award no progress.
@@ -17,7 +21,7 @@ Start with in-world activators and journal feedback. Qualify a simple pickup and
 - The quest persists employment, shift sequence and phase, credited count, carrying state and last settled sequence. Valid transitions are hire, start, pick up, drop off, report, cancel and resign. Validate the current state and required references at each transition. Use a single settlement entry point, guard its side effects against callback re-entry, and use the fixed authored Gold001 reward. If game testing exposes a save/VM interruption between the grant and the settlement state, resolve it before release.
 - In the SkyrimNet increment, publish a minimal scoped read projection from the quest into StorageUtil. Rebuild or clear it on relevant transitions and load. Render for one placed actor at a time and separately check the recipient when contexts are merged. Hod sees job and ready-to-report status. Gerdur sees employment and whether a shift is underway. Other NPCs receive no added job context. Dialogue leaves quest mutations to the explicit game controls.
 
-## PR sequence and observable acceptance
+## Technical PR sequence and observable acceptance
 
 | PR | Scope | Manual pass criteria |
 | --- | --- | --- |
@@ -26,6 +30,12 @@ Start with in-world activators and journal feedback. Qualify a simple pickup and
 | 3. Scoped SkyrimNet awareness | Add an external layer and projection for Hod and Gerdur. Package and validate the content with the matching DevKit. | Inspect prompts for Hod, Gerdur, an unrelated speaker, mixed speaker/target, nearby secondary NPC and empty state after resign/load. Check availability before and after completion and no spill to unexpected recipients. Sample actual dialogue and verify that conversation alone changes neither quest state nor gold. |
 
 Every PR uses a fresh ZIP, checks winning ESP/PEX and content as applicable, and records the test profile, versions, save and exact observation. For the release candidate, repeat the core loop on a second SkyrimNet load order when available. Priority risks are workplace placement and dialogue under overhauls, Papyrus lifecycle and payment re-entry, and context scope in mixed prompts.
+
+## Gameplay MVP decision after in-game testing
+
+Play consecutive shifts on a disposable save and record which parts of the work are worth repeating, when it becomes rote, and what interaction, choice or consequence would make it feel like a profession. Record whether Hod and Gerdur's recognition makes the work socially meaningful in conversation. Use those observations to decide whether the loop is ready or which focused change needs another playtest. Keep proposed additions out of this bootstrap.
+
+The complete MVP requires both an activity judged engaging enough to repeat and scoped SkyrimNet awareness demonstrated in game. That includes positive checks for Hod and Gerdur and negative checks for unrelated recipients, including mixed or secondary contexts. The technical loop's completion and a successful prompt render alone leave the product decision open.
 
 ## First Factory ticket
 
