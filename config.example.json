@@ -1,0 +1,8 @@
+{
+  "compiler": "C:/SkyrimTools/Papyrus Compiler/PapyrusCompiler.exe",
+  "flags": "C:/SkyrimTools/Imports/TESV_Papyrus_Flags.flg",
+  "importDirectories": [
+    "C:/SkyrimTools/Imports/Vanilla",
+    "C:/SkyrimTools/Imports/SkyrimNet-1.4.2-rc1"
+  ]
+}
